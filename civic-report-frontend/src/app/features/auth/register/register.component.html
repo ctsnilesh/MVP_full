@@ -1,0 +1,57 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="logo">
+        <div class="logo-icon"><mat-icon>location_city</mat-icon></div>
+        <span>CivicReport</span>
+      </div>
+      <h2>Create Account</h2>
+      <p>Join and start reporting city issues</p>
+    </div>
+
+    <div class="auth-body">
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <mat-form-field appearance="outline" class="full-width form-field">
+          <mat-label>Full Name</mat-label>
+          <mat-icon matPrefix>person</mat-icon>
+          <input matInput formControlName="fullName" placeholder="John Smith">
+          <mat-error *ngIf="form.get('fullName')?.hasError('required')">Name is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width form-field">
+          <mat-label>Email Address</mat-label>
+          <mat-icon matPrefix>email</mat-icon>
+          <input matInput formControlName="email" type="email" placeholder="you@example.com">
+          <mat-error *ngIf="form.get('email')?.hasError('email')">Enter a valid email</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width form-field">
+          <mat-label>Phone (optional)</mat-label>
+          <mat-icon matPrefix>phone</mat-icon>
+          <input matInput formControlName="phone" placeholder="+1 234 567 8900">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width form-field">
+          <mat-label>Password</mat-label>
+          <mat-icon matPrefix>lock</mat-icon>
+          <input matInput formControlName="password" [type]="hidePass ? 'password' : 'text'">
+          <button mat-icon-button matSuffix type="button" (click)="hidePass = !hidePass">
+            <mat-icon>{{hidePass ? 'visibility_off' : 'visibility'}}</mat-icon>
+          </button>
+          <mat-hint>At least 6 characters</mat-hint>
+          <mat-error *ngIf="form.get('password')?.hasError('minlength')">Minimum 6 characters</mat-error>
+        </mat-form-field>
+
+        <button mat-flat-button class="submit-btn" type="submit" [disabled]="loading">
+          <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+          <span *ngIf="!loading">Create Account</span>
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account?
+        <a routerLink="/auth/login">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>

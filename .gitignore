@@ -1,0 +1,90 @@
+# ==========================================
+# CivicReport — Monorepo .gitignore
+# Spring Boot 3 + Angular 17 + MySQL
+# ==========================================
+
+# ── IDE & Tooling ──────────────────────────
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ── Claude Code ───────────────────────────
+.claude/
+
+# ── OS ────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ==========================================
+# BACKEND — Spring Boot / Maven
+# ==========================================
+
+civic-report-backend/target/
+civic-report-backend/.mvn/wrapper/maven-wrapper.jar
+civic-report-backend/*.jar
+civic-report-backend/*.war
+
+# Application secrets — NEVER commit these
+civic-report-backend/src/main/resources/application-prod.properties
+civic-report-backend/src/main/resources/application-local.properties
+
+# Uploaded files (runtime)
+civic-report-backend/uploads/
+
+# Maven
+*.class
+*.log
+*.ctxt
+.mtj.tmp/
+
+# Spring Boot devtools
+.springBeans
+
+# ==========================================
+# FRONTEND — Angular / Node.js
+# ==========================================
+
+civic-report-frontend/node_modules/
+civic-report-frontend/dist/
+civic-report-frontend/.angular/
+civic-report-frontend/.sass-cache/
+
+# NPM / Yarn
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# Environment files
+civic-report-frontend/src/environments/environment.prod.ts
+
+# ==========================================
+# Docker / Deployment
+# ==========================================
+.env
+.env.local
+.env.*.local
+docker-compose.override.yml
+
+# ==========================================
+# Logs & Temp
+# ==========================================
+*.log
+*.tmp
+*.temp
+logs/
+tmp/

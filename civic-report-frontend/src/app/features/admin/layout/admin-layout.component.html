@@ -1,0 +1,47 @@
+<div class="layout-wrapper">
+  <app-navbar [sidenavToggle]="toggle.bind(this)"></app-navbar>
+
+  <mat-sidenav-container class="sidenav-container">
+    <mat-sidenav #sidenav mode="side" opened class="sidebar" fixedInViewport fixedTopGap="64">
+      <div class="sidebar-inner">
+
+        <!-- Portal badge -->
+        <div class="portal-badge" [class.staff-badge]="isStaffOnly">
+          <mat-icon>{{isStaffOnly ? 'engineering' : 'admin_panel_settings'}}</mat-icon>
+          <span>{{portalLabel}}</span>
+        </div>
+
+        <!-- Staff info card -->
+        <div class="staff-info-card" *ngIf="isStaffOnly && auth.currentUser">
+          <div class="staff-avatar">{{auth.currentUser.fullName[0]}}</div>
+          <div class="staff-details">
+            <div class="staff-name">{{auth.currentUser.fullName}}</div>
+            <div class="staff-dept">{{auth.currentUser.departmentName ?? 'Department'}}</div>
+          </div>
+        </div>
+
+        <mat-nav-list>
+          <a mat-list-item *ngFor="let item of navItems"
+             [routerLink]="item.route"
+             routerLinkActive="active-link"
+             class="nav-item">
+            <mat-icon matListItemIcon>{{item.icon}}</mat-icon>
+            <span matListItemTitle>{{item.label}}</span>
+          </a>
+        </mat-nav-list>
+
+        <div class="sidebar-footer">
+          <div class="switch-role" routerLink="/citizen/dashboard">
+            <mat-icon>person</mat-icon>
+            <span>Citizen View</span>
+          </div>
+        </div>
+
+      </div>
+    </mat-sidenav>
+
+    <mat-sidenav-content class="main-content">
+      <router-outlet></router-outlet>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>

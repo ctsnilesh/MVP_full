@@ -1,0 +1,59 @@
+.tab-content { padding: 20px 0; }
+
+.tab-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18px;
+  .tab-count { font-size: .88rem; color: var(--text-muted); font-weight: 500; }
+}
+
+.inline-form { margin-bottom: 20px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+
+.dept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.dept-card {
+  padding: 20px; transition: all .2s;
+  &.inactive { opacity: .6; }
+  &:hover { box-shadow: var(--shadow-lg); }
+
+  .dept-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+  .dept-icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: #e8eaf6; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    mat-icon { color: var(--primary); }
+  }
+  .dept-info { flex: 1; }
+  .dept-name { font-weight: 700; font-size: 1rem; }
+  .dept-head { display: flex; align-items: center; gap: 4px; font-size: .8rem; margin-top: 3px;
+    mat-icon { font-size: 14px; width: 14px; height: 14px; } }
+  .dept-desc { font-size: .84rem; color: var(--text-muted); margin-bottom: 10px; line-height: 1.5; }
+  .dept-contacts { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px;
+    span { display: flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--text-muted);
+      mat-icon { font-size: 14px; width: 14px; height: 14px; } } }
+  .dept-actions { display: flex; gap: 8px; }
+}
+
+.active-chip {
+  font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
+  background: #e8f5e9; color: var(--success); border-radius: 20px; padding: 3px 10px; white-space: nowrap;
+  &.inactive-chip { background: #ffebee; color: var(--danger); }
+}
+
+// Category grid
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 12px; margin-top: 4px; }
+.cat-card {
+  display: flex; align-items: center; overflow: hidden;
+  transition: all .2s; padding: 0;
+  &.inactive { opacity: .55; }
+  .cat-color-bar { width: 6px; height: 100%; min-height: 60px; flex-shrink: 0; }
+  .cat-body { flex: 1; padding: 14px 14px; }
+  .cat-name { font-weight: 700; font-size: .92rem; }
+  .cat-desc { font-size: .8rem; margin-top: 2px; }
+  button { margin-right: 8px; flex-shrink: 0; }
+}
+
+.color-preview { width: 20px; height: 20px; border-radius: 4px; border: 1px solid var(--border); margin-right: 8px; }

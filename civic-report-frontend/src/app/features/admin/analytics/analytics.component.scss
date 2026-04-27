@@ -1,0 +1,57 @@
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px; margin-bottom: 18px;
+  @media(max-width:1200px) { grid-template-columns: repeat(3,1fr); }
+  @media(max-width:600px)  { grid-template-columns: repeat(2,1fr); }
+}
+
+.kpi-card {
+  border-radius: var(--radius); padding: 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  text-align: center; transition: transform .2s;
+  &:hover { transform: translateY(-2px); }
+  mat-icon { font-size: 28px; width: 28px; height: 28px; opacity: .85; }
+  .kpi-value { font-size: 1.8rem; font-weight: 800; line-height: 1; }
+  .kpi-label { font-size: .78rem; font-weight: 600; opacity: .8; text-transform: uppercase; letter-spacing: .4px; }
+
+  &.accent-blue   { background: linear-gradient(135deg,#1a237e,#3949ab); color: #fff; }
+  &.accent-orange { background: linear-gradient(135deg,#bf360c,#e64a19); color: #fff; }
+  &.accent-green  { background: linear-gradient(135deg,#1b5e20,#388e3c); color: #fff; }
+  &.accent-purple { background: linear-gradient(135deg,#4a148c,#7b1fa2); color: #fff; }
+  &.accent-teal   { background: linear-gradient(135deg,#006064,#0097a7); color: #fff; }
+  &.accent-pink   { background: linear-gradient(135deg,#880e4f,#c2185b); color: #fff; }
+}
+
+.rate-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px; margin-bottom: 18px;
+  @media(max-width:768px) { grid-template-columns: 1fr; }
+}
+.rate-card { padding: 18px 22px;
+  .rate-info { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .rate-label { font-size: .85rem; color: var(--text-muted); font-weight: 500; }
+  .rate-value { font-size: 1.5rem; font-weight: 800;
+    &.success { color: var(--success); }
+    &.danger  { color: var(--danger); }
+    &.warning { color: var(--warning); }
+  }
+  .rate-bar { height: 8px; background: #e8eaf6; border-radius: 4px; overflow: hidden; }
+  .rate-fill { height: 100%; border-radius: 4px; transition: width .6s ease;
+    &.success-fill { background: var(--success); }
+    &.danger-fill  { background: var(--danger); }
+    &.warning-fill { background: var(--warning); }
+  }
+}
+
+.trend-card { margin-bottom: 18px; }
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 16px;
+  @media(max-width:1100px) { grid-template-columns: 1fr 1fr; }
+  @media(max-width:700px)  { grid-template-columns: 1fr; }
+}
+.chart-body { padding: 16px 20px; }

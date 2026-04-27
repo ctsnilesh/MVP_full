@@ -1,0 +1,68 @@
+.layout-wrapper { display: flex; flex-direction: column; height: 100vh; }
+.sidenav-container { flex: 1; overflow: hidden; }
+
+.sidebar {
+  width: 240px; background: #fff;
+  border-right: 1px solid var(--border);
+  box-shadow: 2px 0 8px rgba(40,53,147,.06);
+}
+.sidebar-inner { display: flex; flex-direction: column; height: 100%; padding: 12px 0; }
+
+/* ── Portal Badge ─────────────────────────── */
+.portal-badge {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 12px 10px; padding: 8px 12px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #1a237e, #3949ab);
+  color: #fff;
+  font-size: .68rem; font-weight: 800; letter-spacing: .8px; text-transform: uppercase;
+  mat-icon { font-size: 16px; width: 16px; height: 16px; opacity: .9; }
+
+  &.staff-badge {
+    background: linear-gradient(135deg, #1b5e20, #388e3c);
+  }
+}
+
+/* ── Staff Info Card ──────────────────────── */
+.staff-info-card {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 12px 12px; padding: 10px 12px;
+  border-radius: 10px; background: #f1f8f1; border: 1px solid #c8e6c9;
+}
+.staff-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #2e7d32; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .95rem; font-weight: 700; flex-shrink: 0;
+}
+.staff-details {
+  overflow: hidden;
+  .staff-name { font-size: .82rem; font-weight: 700; color: #1b5e20; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .staff-dept { font-size: .72rem; color: #4caf50; }
+}
+
+/* ── Nav Items ────────────────────────────── */
+::ng-deep .nav-item {
+  border-radius: 10px !important; margin: 2px 10px !important;
+  height: 44px !important; color: var(--text-muted) !important;
+  mat-icon { color: var(--text-muted) !important; font-size: 20px; }
+  &.active-link {
+    background: #e8eaf6 !important; color: var(--primary) !important; font-weight: 600;
+    mat-icon { color: var(--primary) !important; }
+  }
+  &:hover:not(.active-link) { background: #f5f7ff !important; }
+}
+
+/* ── Footer ───────────────────────────────── */
+.sidebar-footer {
+  margin-top: auto; padding: 16px 10px 8px;
+  .switch-role {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; border-radius: 10px;
+    background: #e8eaf6; color: var(--primary);
+    cursor: pointer; font-size: .87rem; font-weight: 600;
+    &:hover { background: #c5cae9; }
+    mat-icon { font-size: 20px; }
+  }
+}
+.main-content { background: var(--bg); overflow-y: auto; }

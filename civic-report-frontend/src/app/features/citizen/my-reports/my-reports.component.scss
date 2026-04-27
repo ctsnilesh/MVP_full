@@ -1,0 +1,58 @@
+.search-bar {
+  margin-bottom: 16px;
+  .search-field { width: 100%; max-width: 420px; }
+}
+
+.filter-tabs {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.filter-tab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 24px;
+  border: 1px solid var(--border); background: var(--surface);
+  cursor: pointer; font-size: .83rem; font-weight: 500;
+  color: var(--text-muted); transition: all .2s;
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+  .count-badge {
+    background: var(--border); color: var(--text-muted);
+    border-radius: 10px; padding: 1px 7px; font-size: .75rem; font-weight: 700;
+  }
+  &:hover { border-color: var(--primary-light); color: var(--primary); }
+  &.active {
+    background: var(--primary); color: #fff; border-color: var(--primary);
+    .count-badge { background: rgba(255,255,255,.25); color: #fff; }
+    mat-icon { color: #fff; }
+  }
+}
+
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.report-list-card {
+  background: var(--surface);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  padding: 18px 20px;
+  cursor: pointer; transition: all .2s;
+  position: relative;
+  &:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); border-color: var(--primary-light); }
+
+  .rlc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .rlc-ref { font-size: .76rem; font-weight: 700; color: var(--primary); letter-spacing: .3px; }
+  .rlc-title { font-weight: 700; font-size: .95rem; margin-bottom: 6px; line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rlc-address { display: flex; align-items: center; gap: 4px; font-size: .78rem; color: var(--text-muted);
+    margin-bottom: 12px; mat-icon { font-size: 14px; width: 14px; height: 14px; } }
+  .rlc-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .rlc-meta { display: flex; align-items: center; gap: 8px; }
+  .time-ago { font-size: .76rem; color: var(--text-muted); }
+  .rlc-upvotes {
+    position: absolute; top: 14px; right: 14px;
+    display: flex; align-items: center; gap: 3px;
+    font-size: .76rem; color: var(--primary); font-weight: 600;
+    mat-icon { font-size: 14px; width: 14px; height: 14px; }
+  }
+}

@@ -1,0 +1,219 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h2>Departments & Categories</h2>
+      <p>Manage departments, staff accounts and issue categories</p>
+    </div>
+  </div>
+
+  <mat-tab-group [(selectedIndex)]="activeTab" animationDuration="200ms">
+
+    <!-- ── DEPARTMENTS TAB ─────────────────────────── -->
+    <mat-tab label="Departments">
+      <div class="tab-content">
+        <div class="tab-toolbar">
+          <span class="tab-count">{{departments.length}} departments</span>
+          <button mat-flat-button class="btn-primary" (click)="showDeptForm = !showDeptForm; editingDept = null; deptForm.reset()">
+            <mat-icon>add</mat-icon> Add Department
+          </button>
+        </div>
+
+        <!-- Dept Form -->
+        <div class="inline-form cr-card" *ngIf="showDeptForm">
+          <div class="cr-card-header">
+            <h3><mat-icon>business</mat-icon> {{editingDept ? 'Edit' : 'New'}} Department</h3>
+            <button mat-icon-button (click)="cancelDeptForm()"><mat-icon>close</mat-icon></button>
+          </div>
+          <div class="cr-card-body">
+            <form [formGroup]="deptForm">
+              <div class="form-row cols-2">
+                <mat-form-field appearance="outline">
+                  <mat-label>Name</mat-label>
+                  <input matInput formControlName="name">
+                  <mat-error>Name is required</mat-error>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Head / Director</mat-label>
+                  <input matInput formControlName="headName">
+                </mat-form-field>
+              </div>
+              <div class="form-row cols-2">
+                <mat-form-field appearance="outline">
+                  <mat-label>Email</mat-label>
+                  <input matInput formControlName="email" type="email">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Phone</mat-label>
+                  <input matInput formControlName="phone">
+                </mat-form-field>
+              </div>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Description</mat-label>
+                <textarea matInput formControlName="description" rows="2"></textarea>
+              </mat-form-field>
+              <div class="form-actions">
+                <button mat-button (click)="cancelDeptForm()">Cancel</button>
+                <button mat-flat-button class="btn-primary" (click)="saveDept()" [disabled]="savingDept || deptForm.invalid">
+                  <mat-spinner diameter="18" *ngIf="savingDept"></mat-spinner>
+                  <span *ngIf="!savingDept">{{editingDept ? 'Save Changes' : 'Create'}}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Dept Cards -->
+        <div class="dept-grid" *ngIf="!loading">
+          <div *ngFor="let d of departments" class="dept-card cr-card" [class.inactive]="!d.active">
+            <div class="dept-header">
+              <div class="dept-icon"><mat-icon>business</mat-icon></div>
+              <div class="dept-info">
+                <div class="dept-name">{{d.name}}</div>
+                <div class="dept-head text-muted" *ngIf="d.headName">
+                  <mat-icon>person</mat-icon> {{d.headName}}
+                </div>
+              </div>
+              <span class="active-chip" [class.inactive-chip]="!d.active">
+                {{d.active ? 'Active' : 'Inactive'}}
+              </span>
+            </div>
+            <p class="dept-desc" *ngIf="d.description">{{d.description}}</p>
+            <div class="dept-contacts">
+              <span *ngIf="d.email"><mat-icon>email</mat-icon>{{d.email}}</span>
+              <span *ngIf="d.phone"><mat-icon>phone</mat-icon>{{d.phone}}</span>
+            </div>
+            <div class="dept-actions">
+              <button mat-stroked-button (click)="editDept(d)"><mat-icon>edit</mat-icon> Edit</button>
+              <button mat-stroked-button [color]="d.active ? 'warn' : 'primary'" (click)="toggleDept(d.id)">
+                <mat-icon>{{d.active ? 'block' : 'check_circle'}}</mat-icon>
+                {{d.active ? 'Deactivate' : 'Activate'}}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- ── STAFF TAB ───────────────────────────────── -->
+    <mat-tab label="Staff Accounts">
+      <div class="tab-content">
+        <div class="tab-toolbar">
+          <button mat-flat-button class="btn-primary" (click)="openStaffForm()">
+            <mat-icon>person_add</mat-icon> Create Staff Account
+          </button>
+        </div>
+
+        <div class="inline-form cr-card" *ngIf="showStaffForm">
+          <div class="cr-card-header">
+            <h3><mat-icon>manage_accounts</mat-icon> New Staff Account</h3>
+            <button mat-icon-button (click)="cancelStaffForm()"><mat-icon>close</mat-icon></button>
+          </div>
+          <div class="cr-card-body">
+            <form [formGroup]="staffForm">
+              <div class="form-row cols-2">
+                <mat-form-field appearance="outline">
+                  <mat-label>Full Name</mat-label>
+                  <input matInput formControlName="fullName">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Department</mat-label>
+                  <mat-select formControlName="departmentId">
+                    <mat-option *ngFor="let d of departments" [value]="d.id">{{d.name}}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+              <div class="form-row cols-2">
+                <mat-form-field appearance="outline">
+                  <mat-label>Email</mat-label>
+                  <input matInput formControlName="email" type="email">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Phone</mat-label>
+                  <input matInput formControlName="phone">
+                </mat-form-field>
+              </div>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Password</mat-label>
+                <input matInput formControlName="password" type="password">
+                <mat-hint>Minimum 6 characters</mat-hint>
+              </mat-form-field>
+              <div class="form-actions">
+                <button mat-button (click)="cancelStaffForm()">Cancel</button>
+                <button mat-flat-button class="btn-primary" (click)="saveStaff()" [disabled]="savingStaff || staffForm.invalid">
+                  <mat-spinner diameter="18" *ngIf="savingStaff"></mat-spinner>
+                  <span *ngIf="!savingStaff">Create Account</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="empty-state cr-card" style="margin-top:16px">
+          <mat-icon>manage_accounts</mat-icon>
+          <h3>Staff Management</h3>
+          <p>Create staff accounts above. Staff can log in to acknowledge and resolve reports assigned to their department.</p>
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- ── CATEGORIES TAB ─────────────────────────── -->
+    <mat-tab label="Issue Categories">
+      <div class="tab-content">
+        <div class="tab-toolbar">
+          <span class="tab-count">{{categories.length}} categories</span>
+          <button mat-flat-button class="btn-primary" (click)="showCatForm = !showCatForm; catForm.reset({colorHex:'#3B82F6'})">
+            <mat-icon>add</mat-icon> Add Category
+          </button>
+        </div>
+
+        <div class="inline-form cr-card" *ngIf="showCatForm">
+          <div class="cr-card-header">
+            <h3><mat-icon>label</mat-icon> New Category</h3>
+            <button mat-icon-button (click)="showCatForm=false"><mat-icon>close</mat-icon></button>
+          </div>
+          <div class="cr-card-body">
+            <form [formGroup]="catForm">
+              <div class="form-row cols-2">
+                <mat-form-field appearance="outline">
+                  <mat-label>Category Name</mat-label>
+                  <input matInput formControlName="name">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Color (hex)</mat-label>
+                  <input matInput formControlName="colorHex" placeholder="#3B82F6">
+                  <div matSuffix class="color-preview" [style.background]="catForm.get('colorHex')?.value"></div>
+                </mat-form-field>
+              </div>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Description</mat-label>
+                <textarea matInput formControlName="description" rows="2"></textarea>
+              </mat-form-field>
+              <div class="form-actions">
+                <button mat-button (click)="showCatForm=false">Cancel</button>
+                <button mat-flat-button class="btn-primary" (click)="saveCat()" [disabled]="savingCat || catForm.invalid">
+                  <mat-spinner diameter="18" *ngIf="savingCat"></mat-spinner>
+                  <span *ngIf="!savingCat">Create</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="cat-grid">
+          <div *ngFor="let c of categories" class="cat-card cr-card" [class.inactive]="!c.active">
+            <div class="cat-color-bar" [style.background]="c.colorHex"></div>
+            <div class="cat-body">
+              <div class="cat-name">{{c.name}}</div>
+              <div class="cat-desc text-muted">{{c.description}}</div>
+            </div>
+            <button mat-icon-button [color]="c.active ? 'warn' : 'primary'" (click)="toggleCat(c.id)"
+                    [matTooltip]="c.active ? 'Deactivate' : 'Activate'">
+              <mat-icon>{{c.active ? 'visibility_off' : 'visibility'}}</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+</div>

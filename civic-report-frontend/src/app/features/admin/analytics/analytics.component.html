@@ -1,0 +1,126 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h2>Analytics & Insights</h2>
+      <p>Platform performance metrics and reporting trends</p>
+    </div>
+    <button mat-stroked-button (click)="ngOnInit()">
+      <mat-icon>refresh</mat-icon> Refresh
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading-overlay" style="min-height:400px">
+    <mat-spinner diameter="48"></mat-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading && analytics">
+
+    <!-- KPI Row -->
+    <div class="kpi-row">
+      <div class="kpi-card accent-blue">
+        <mat-icon>assignment</mat-icon>
+        <div class="kpi-value">{{analytics.totalReports}}</div>
+        <div class="kpi-label">Total Reports</div>
+      </div>
+      <div class="kpi-card accent-orange">
+        <mat-icon>pending_actions</mat-icon>
+        <div class="kpi-value">{{analytics.openReports}}</div>
+        <div class="kpi-label">Open Issues</div>
+      </div>
+      <div class="kpi-card accent-green">
+        <mat-icon>check_circle</mat-icon>
+        <div class="kpi-value">{{analytics.resolvedReports}}</div>
+        <div class="kpi-label">Resolved</div>
+      </div>
+      <div class="kpi-card accent-purple">
+        <mat-icon>today</mat-icon>
+        <div class="kpi-value">{{analytics.todayReports}}</div>
+        <div class="kpi-label">Today</div>
+      </div>
+      <div class="kpi-card accent-teal">
+        <mat-icon>date_range</mat-icon>
+        <div class="kpi-value">{{analytics.thisWeekReports}}</div>
+        <div class="kpi-label">This Week</div>
+      </div>
+      <div class="kpi-card accent-pink">
+        <mat-icon>timer</mat-icon>
+        <div class="kpi-value">
+          {{analytics.avgResolutionTimeHours ? (analytics.avgResolutionTimeHours | number:'1.0-0') + 'h' : 'N/A'}}
+        </div>
+        <div class="kpi-label">Avg Resolution</div>
+      </div>
+    </div>
+
+    <!-- Rate Cards -->
+    <div class="rate-row">
+      <div class="rate-card cr-card">
+        <div class="rate-info">
+          <div class="rate-label">Resolution Rate</div>
+          <div class="rate-value success">{{resolutionRate}}%</div>
+        </div>
+        <div class="rate-bar">
+          <div class="rate-fill success-fill" [style.width.%]="resolutionRate"></div>
+        </div>
+      </div>
+      <div class="rate-card cr-card">
+        <div class="rate-info">
+          <div class="rate-label">Rejection Rate</div>
+          <div class="rate-value danger">{{rejectionRate}}%</div>
+        </div>
+        <div class="rate-bar">
+          <div class="rate-fill danger-fill" [style.width.%]="rejectionRate"></div>
+        </div>
+      </div>
+      <div class="rate-card cr-card">
+        <div class="rate-info">
+          <div class="rate-label">Backlog Rate</div>
+          <div class="rate-value warning">
+            {{analytics.totalReports > 0 ? (analytics.openReports / analytics.totalReports * 100 | number:'1.0-0') : 0}}%
+          </div>
+        </div>
+        <div class="rate-bar">
+          <div class="rate-fill warning-fill"
+               [style.width.%]="analytics.totalReports > 0 ? analytics.openReports / analytics.totalReports * 100 : 0">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trend Chart (full width) -->
+    <div class="cr-card trend-card">
+      <div class="cr-card-header">
+        <h3><mat-icon>trending_up</mat-icon> 30-Day Submission Trend</h3>
+      </div>
+      <div class="cr-card-body" style="padding:16px 24px">
+        <canvas #trendChart style="max-height:220px"></canvas>
+      </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="charts-grid">
+      <div class="cr-card">
+        <div class="cr-card-header"><h3><mat-icon>donut_large</mat-icon> Reports by Status</h3></div>
+        <div class="cr-card-body chart-body"><canvas #statusChart></canvas></div>
+      </div>
+
+      <div class="cr-card">
+        <div class="cr-card-header"><h3><mat-icon>flag</mat-icon> Reports by Priority</h3></div>
+        <div class="cr-card-body chart-body"><canvas #priorityChart></canvas></div>
+      </div>
+
+      <div class="cr-card">
+        <div class="cr-card-header"><h3><mat-icon>business</mat-icon> Reports by Department</h3></div>
+        <div class="cr-card-body chart-body"><canvas #deptChart></canvas></div>
+      </div>
+    </div>
+
+    <!-- Category Chart -->
+    <div class="cr-card" style="margin-top:18px">
+      <div class="cr-card-header"><h3><mat-icon>bar_chart</mat-icon> Reports by Category</h3></div>
+      <div class="cr-card-body" style="padding:16px 24px">
+        <canvas #catChart style="max-height:240px"></canvas>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

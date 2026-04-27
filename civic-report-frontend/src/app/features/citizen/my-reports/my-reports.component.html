@@ -1,0 +1,70 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h2>My Reports</h2>
+      <p>{{totalElements}} total reports submitted</p>
+    </div>
+    <button mat-flat-button class="btn-primary" routerLink="/citizen/submit">
+      <mat-icon>add</mat-icon> New Report
+    </button>
+  </div>
+
+  <!-- Search -->
+  <div class="search-bar">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput placeholder="Search by title or reference..." [(ngModel)]="searchTerm" (input)="applyFilter()">
+    </mat-form-field>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="filter-tabs">
+    <button *ngFor="let f of filters"
+            class="filter-tab"
+            [class.active]="activeFilter === f.value"
+            (click)="setFilter(f.value)">
+      <mat-icon>{{f.icon}}</mat-icon>
+      <span>{{f.label}}</span>
+      <span class="count-badge">{{countByStatus(f.value)}}</span>
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-overlay"><mat-spinner diameter="44"></mat-spinner></div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && filtered.length === 0" class="empty-state cr-card" style="margin-top:16px">
+    <mat-icon>inbox</mat-icon>
+    <h3>No reports found</h3>
+    <p>Try a different filter or submit a new report</p>
+    <button mat-flat-button class="btn-primary" routerLink="/citizen/submit" style="margin-top:12px">
+      Submit Report
+    </button>
+  </div>
+
+  <!-- Reports Grid -->
+  <div class="reports-grid" *ngIf="!loading && filtered.length > 0">
+    <div class="report-list-card" *ngFor="let r of filtered" (click)="open(r.id)">
+      <div class="rlc-top">
+        <div class="rlc-ref">{{r.referenceNo}}</div>
+        <app-priority-badge [priority]="r.priority"></app-priority-badge>
+      </div>
+      <div class="rlc-title">{{r.title}}</div>
+      <div class="rlc-address" *ngIf="r.address">
+        <mat-icon>place</mat-icon> {{r.address | slice:0:60}}
+      </div>
+      <div class="rlc-bottom">
+        <app-status-badge [status]="r.status"></app-status-badge>
+        <div class="rlc-meta">
+          <span class="category-chip" [style.background]="r.categoryColor + '22'" [style.color]="r.categoryColor">
+            {{r.categoryName}}
+          </span>
+          <span class="time-ago">{{timeAgo(r.createdAt)}}</span>
+        </div>
+      </div>
+      <div class="rlc-upvotes" *ngIf="r.upvoteCount > 0">
+        <mat-icon>thumb_up</mat-icon> {{r.upvoteCount}}
+      </div>
+    </div>
+  </div>
+</div>

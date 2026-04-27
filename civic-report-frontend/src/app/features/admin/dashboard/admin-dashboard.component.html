@@ -1,0 +1,129 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h2>{{dashboardTitle}}</h2>
+      <p>{{dashboardSubtitle}}</p>
+    </div>
+    <button mat-flat-button class="btn-primary" routerLink="/admin/reports">
+      <mat-icon>list_alt</mat-icon> {{isStaffOnly ? 'Dept Reports' : 'View All Reports'}}
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading-overlay" style="min-height:400px">
+    <mat-spinner diameter="48"></mat-spinner>
+  </div>
+
+  <ng-container *ngIf="!loading && analytics">
+    <!-- KPI Stats -->
+    <div class="kpi-grid">
+      <div class="stat-card kpi-primary">
+        <div class="stat-icon" style="background:rgba(255,255,255,.2)">
+          <mat-icon style="color:#fff">assignment</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" style="color:#fff">{{analytics.totalReports}}</div>
+          <div class="stat-label" style="color:rgba(255,255,255,.8)">Total Reports</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fff3e0">
+          <mat-icon style="color:#e65100">pending_actions</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" style="color:#e65100">{{analytics.openReports}}</div>
+          <div class="stat-label">Open Issues</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#e8f5e9">
+          <mat-icon style="color:#2e7d32">check_circle</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" style="color:#2e7d32">{{analytics.resolvedReports}}</div>
+          <div class="stat-label">Resolved</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#e3f2fd">
+          <mat-icon style="color:#1565c0">today</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" style="color:#1565c0">{{analytics.todayReports}}</div>
+          <div class="stat-label">Today</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#f3e5f5">
+          <mat-icon style="color:#7b1fa2">date_range</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" style="color:#7b1fa2">{{analytics.thisWeekReports}}</div>
+          <div class="stat-label">This Week</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fce4ec">
+          <mat-icon style="color:#c2185b">timer</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" style="color:#c2185b">
+            {{analytics.avgResolutionTimeHours ? (analytics.avgResolutionTimeHours | number:'1.0-0') + 'h' : 'N/A'}}
+          </div>
+          <div class="stat-label">Avg. Resolution</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-grid">
+      <div class="cr-card chart-card">
+        <div class="cr-card-header"><h3><mat-icon>donut_large</mat-icon> By Status</h3></div>
+        <div class="cr-card-body chart-body">
+          <canvas #statusChart></canvas>
+        </div>
+      </div>
+
+      <div class="cr-card chart-card wide">
+        <div class="cr-card-header"><h3><mat-icon>trending_up</mat-icon> 30-Day Trend</h3></div>
+        <div class="cr-card-body chart-body">
+          <canvas #trendChart></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Chart + Recent Reports -->
+    <div class="bottom-grid">
+      <div class="cr-card chart-card" *ngIf="!isStaffOnly">
+        <div class="cr-card-header"><h3><mat-icon>bar_chart</mat-icon> By Category</h3></div>
+        <div class="cr-card-body chart-body">
+          <canvas #catChart></canvas>
+        </div>
+      </div>
+
+      <div class="cr-card">
+        <div class="cr-card-header">
+          <h3><mat-icon>schedule</mat-icon> Recent Reports</h3>
+          <button mat-button color="primary" routerLink="/admin/reports">See All</button>
+        </div>
+        <div class="recent-list">
+          <div *ngFor="let r of recentReports" class="recent-item" (click)="open(r.id)">
+            <div class="ri-left">
+              <div class="ri-ref">{{r.referenceNo}}</div>
+              <div class="ri-title">{{r.title}}</div>
+              <div class="ri-dept text-muted" *ngIf="r.assignedDepartmentName">
+                <mat-icon>business</mat-icon>{{r.assignedDepartmentName}}
+              </div>
+            </div>
+            <div class="ri-right">
+              <app-status-badge [status]="r.status"></app-status-badge>
+              <span class="ri-time">{{timeAgo(r.createdAt)}}</span>
+            </div>
+          </div>
+          <div *ngIf="!recentReports.length" class="empty-state" style="padding:32px 0">
+            <mat-icon>inbox</mat-icon><p>No reports yet</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

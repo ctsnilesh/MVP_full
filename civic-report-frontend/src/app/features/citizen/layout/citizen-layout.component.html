@@ -1,0 +1,31 @@
+<div class="layout-wrapper">
+  <app-navbar [sidenavToggle]="toggle.bind(this)"></app-navbar>
+
+  <mat-sidenav-container class="sidenav-container">
+    <mat-sidenav #sidenav mode="side" opened class="sidebar" fixedInViewport fixedTopGap="64">
+      <div class="sidebar-inner">
+        <div class="sidebar-section-label">CITIZEN PORTAL</div>
+        <mat-nav-list>
+          <a mat-list-item *ngFor="let item of navItems"
+             [routerLink]="item.route"
+             routerLinkActive="active-link"
+             class="nav-item">
+            <mat-icon matListItemIcon>{{item.icon}}</mat-icon>
+            <span matListItemTitle>{{item.label}}</span>
+          </a>
+        </mat-nav-list>
+
+        <div class="sidebar-footer">
+          <div class="switch-role" *ngIf="auth.isStaff" routerLink="/admin/dashboard">
+            <mat-icon>admin_panel_settings</mat-icon>
+            <span>Switch to Admin</span>
+          </div>
+        </div>
+      </div>
+    </mat-sidenav>
+
+    <mat-sidenav-content class="main-content">
+      <router-outlet></router-outlet>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>

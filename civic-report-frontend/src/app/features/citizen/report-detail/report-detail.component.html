@@ -1,0 +1,174 @@
+<div class="page-container" *ngIf="!loading && report">
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <div class="ref-label">{{report.referenceNo}}</div>
+      <h2>{{report.title}}</h2>
+      <div class="header-meta">
+        <app-status-badge [status]="report.status"></app-status-badge>
+        <app-priority-badge [priority]="report.priority"></app-priority-badge>
+        <span class="category-chip" [style.background]="report.categoryColor + '22'" [style.color]="report.categoryColor">
+          {{report.categoryName}}
+        </span>
+        <span class="text-muted" style="font-size:.82rem">
+          {{report.createdAt | date:'mediumDate'}}
+        </span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button (click)="upvote()" [disabled]="upvoting" class="upvote-btn">
+        <mat-icon>thumb_up</mat-icon> {{report.upvoteCount}} Upvotes
+      </button>
+      <button mat-stroked-button routerLink="/citizen/my-reports">
+        <mat-icon>arrow_back</mat-icon> Back
+      </button>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <!-- Left Column -->
+    <div class="left-col">
+
+      <!-- Progress Tracker -->
+      <div class="cr-card" style="margin-bottom:20px" *ngIf="report.status !== 'REJECTED'">
+        <div class="cr-card-header"><h3><mat-icon>track_changes</mat-icon> Progress</h3></div>
+        <div class="cr-card-body">
+          <div class="progress-steps">
+            <div *ngFor="let step of statusSteps; let i = index" class="progress-step">
+              <div class="step-icon" [class.done]="isStepDone(step)" [class.active]="report.status === step">
+                <mat-icon>{{isStepDone(step) ? 'check' : (i + 1).toString()}}</mat-icon>
+              </div>
+              <div class="step-label">{{step | titlecase | replace:'_':' '}}</div>
+              <div class="step-line" *ngIf="i < statusSteps.length - 1" [class.done]="isStepDone(statusSteps[i+1])"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rejected Banner -->
+      <div class="rejected-banner" *ngIf="report.status === 'REJECTED'">
+        <mat-icon>cancel</mat-icon>
+        <div>
+          <strong>Report Rejected</strong>
+          <p *ngIf="report.rejectedReason">{{report.rejectedReason}}</p>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="cr-card" style="margin-bottom:20px" *ngIf="report.description">
+        <div class="cr-card-header"><h3><mat-icon>description</mat-icon> Description</h3></div>
+        <div class="cr-card-body">
+          <p style="line-height:1.7; color:var(--text)">{{report.description}}</p>
+        </div>
+      </div>
+
+      <!-- Photos -->
+      <div class="cr-card" style="margin-bottom:20px" *ngIf="report.mediaFiles?.length">
+        <div class="cr-card-header"><h3><mat-icon>photo_library</mat-icon> Photos & Media</h3></div>
+        <div class="cr-card-body">
+          <div class="photo-grid">
+            <a *ngFor="let m of report.mediaFiles" [href]="m.fileUrl" target="_blank">
+              <img *ngIf="m.fileType === 'IMAGE'" [src]="m.fileUrl" [alt]="m.fileName">
+              <div *ngIf="m.fileType !== 'IMAGE'" class="audio-thumb">
+                <mat-icon>audio_file</mat-icon><span>{{m.fileName}}</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comments -->
+      <div class="cr-card">
+        <div class="cr-card-header">
+          <h3><mat-icon>chat_bubble_outline</mat-icon> Comments ({{report.comments?.length ?? 0}})</h3>
+        </div>
+        <div class="cr-card-body">
+          <div class="comments-list">
+            <div *ngFor="let c of report.comments" class="comment-item">
+              <div class="comment-avatar">{{c.userFullName[0]}}</div>
+              <div class="comment-body">
+                <div class="comment-meta">
+                  <strong>{{c.userFullName}}</strong>
+                  <span class="role-tag" [class.staff]="c.userRole !== 'CITIZEN'">{{c.userRole}}</span>
+                  <span class="text-muted" style="font-size:.76rem">{{c.createdAt | date:'short'}}</span>
+                </div>
+                <p>{{c.body}}</p>
+              </div>
+            </div>
+            <div *ngIf="!report.comments?.length" class="empty-state" style="padding:24px 0">
+              <mat-icon>chat_bubble_outline</mat-icon>
+              <p>No comments yet</p>
+            </div>
+          </div>
+          <!-- Add Comment -->
+          <div class="add-comment">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Add a comment…</mat-label>
+              <textarea matInput [formControl]="commentCtrl" rows="3"></textarea>
+            </mat-form-field>
+            <button mat-flat-button class="btn-primary" (click)="submitComment()" [disabled]="submittingComment || commentCtrl.invalid">
+              <mat-icon>send</mat-icon> Post Comment
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="right-col">
+      <!-- Info Card -->
+      <div class="cr-card" style="margin-bottom:16px">
+        <div class="cr-card-header"><h3><mat-icon>info_outline</mat-icon> Details</h3></div>
+        <div class="info-list">
+          <div class="info-row">
+            <span class="info-label">Department</span>
+            <span class="info-value">{{report.assignedDepartmentName ?? 'Unassigned'}}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Assigned To</span>
+            <span class="info-value">{{report.assignedStaffName ?? '—'}}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Submitted</span>
+            <span class="info-value">{{report.createdAt | date:'medium'}}</span>
+          </div>
+          <div class="info-row" *ngIf="report.resolvedAt">
+            <span class="info-label">Resolved</span>
+            <span class="info-value">{{report.resolvedAt | date:'medium'}}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Address</span>
+            <span class="info-value small">{{report.address ?? '—'}}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Map -->
+      <div class="cr-card" style="margin-bottom:16px">
+        <div class="cr-card-header"><h3><mat-icon>place</mat-icon> Location</h3></div>
+        <div id="detail-map"></div>
+      </div>
+
+      <!-- Status History -->
+      <div class="cr-card">
+        <div class="cr-card-header"><h3><mat-icon>history</mat-icon> Status History</h3></div>
+        <div class="cr-card-body" style="padding: 16px 20px">
+          <div class="timeline">
+            <div *ngFor="let h of report.statusHistory" class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-time">{{h.changedAt | date:'short'}} · {{h.changedBy}}</div>
+              <div class="timeline-title">
+                <span *ngIf="h.oldStatus">{{h.oldStatus}} → </span>{{h.newStatus}}
+              </div>
+              <div class="timeline-note" *ngIf="h.note">{{h.note}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="loading" class="loading-overlay" style="min-height:60vh">
+  <mat-spinner diameter="48"></mat-spinner>
+</div>

@@ -1,0 +1,60 @@
+<div class="map-page">
+  <div class="map-toolbar">
+    <div class="map-title">
+      <mat-icon>map</mat-icon>
+      <span>Live City Map</span>
+      <span class="report-count">{{filteredCount}} reports</span>
+    </div>
+    <div class="map-filters">
+      <button *ngFor="let s of statusOptions"
+              class="map-filter-btn"
+              [class.active]="statusFilter === s"
+              (click)="statusFilter = s; applyFilter()">
+        {{s === 'ALL' ? 'All' : s.replace('_',' ')}}
+      </button>
+    </div>
+  </div>
+
+  <div class="map-body">
+    <div id="live-map"></div>
+
+    <!-- Selected Report Panel -->
+    <div class="side-panel" *ngIf="selectedReport">
+      <div class="panel-header">
+        <div class="panel-ref">{{selectedReport.referenceNo}}</div>
+        <button mat-icon-button (click)="selectedReport = null"><mat-icon>close</mat-icon></button>
+      </div>
+      <div class="panel-title">{{selectedReport.title}}</div>
+      <div class="panel-badges">
+        <app-status-badge [status]="selectedReport.status"></app-status-badge>
+        <app-priority-badge [priority]="selectedReport.priority"></app-priority-badge>
+      </div>
+      <div class="panel-cat" [style.color]="selectedReport.categoryColor">
+        <mat-icon>label</mat-icon> {{selectedReport.categoryName}}
+      </div>
+      <div class="panel-addr" *ngIf="selectedReport.address">
+        <mat-icon>place</mat-icon> {{selectedReport.address | slice:0:80}}
+      </div>
+      <div class="panel-meta">
+        <mat-icon>person_outline</mat-icon> {{selectedReport.citizenName}}
+        <span class="sep">·</span>
+        <mat-icon>business</mat-icon> {{selectedReport.assignedDepartmentName ?? 'Unassigned'}}
+      </div>
+      <div class="panel-upvotes" *ngIf="selectedReport.upvoteCount > 0">
+        <mat-icon>thumb_up</mat-icon> {{selectedReport.upvoteCount}} upvotes
+      </div>
+      <button mat-flat-button class="btn-primary view-btn" (click)="openReport()">
+        <mat-icon>open_in_new</mat-icon> View Full Report
+      </button>
+    </div>
+
+    <!-- Legend -->
+    <div class="map-legend">
+      <div class="legend-title">Status Legend</div>
+      <div class="legend-item" *ngFor="let s of statusOptions.slice(1)">
+        <div class="legend-dot" [style.background]="s === 'SUBMITTED' ? '#1565c0' : s === 'ACKNOWLEDGED' ? '#283593' : s === 'IN_PROGRESS' ? '#e65100' : s === 'RESOLVED' ? '#2e7d32' : '#c62828'"></div>
+        <span>{{s.replace('_',' ')}}</span>
+      </div>
+    </div>
+  </div>
+</div>

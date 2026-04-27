@@ -1,0 +1,147 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h2>Report an Issue</h2>
+      <p>Help improve your city by submitting a detailed report</p>
+    </div>
+    <button mat-stroked-button routerLink="/citizen/dashboard">
+      <mat-icon>arrow_back</mat-icon> Back
+    </button>
+  </div>
+
+  <div class="submit-grid">
+    <!-- Form -->
+    <div class="form-section">
+      <h3 class="section-title"><mat-icon>edit_note</mat-icon> Issue Details</h3>
+
+      <form [formGroup]="step1">
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Issue Title</mat-label>
+            <mat-icon matPrefix>title</mat-icon>
+            <input matInput formControlName="title" placeholder="e.g. Large pothole on Main Street">
+            <mat-error *ngIf="step1.get('title')?.hasError('minlength')">Minimum 5 characters</mat-error>
+            <mat-error *ngIf="step1.get('title')?.hasError('required')">Title is required</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row cols-2">
+          <mat-form-field appearance="outline">
+            <mat-label>Category</mat-label>
+            <mat-icon matPrefix>category</mat-icon>
+            <mat-select formControlName="categoryId">
+              <mat-option *ngFor="let c of categories" [value]="c.id">
+                <span class="cat-dot" [style.background]="c.colorHex"></span>
+                {{c.name}}
+              </mat-option>
+            </mat-select>
+            <mat-error>Category is required</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Priority</mat-label>
+            <mat-icon matPrefix>flag</mat-icon>
+            <mat-select formControlName="priority">
+              <mat-option *ngFor="let p of priorities" [value]="p">{{p}}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Description (optional)</mat-label>
+          <mat-icon matPrefix>description</mat-icon>
+          <textarea matInput formControlName="description" rows="4"
+                    placeholder="Describe the issue in detail — when did it start, how severe is it?"></textarea>
+        </mat-form-field>
+      </form>
+
+      <!-- Media Upload -->
+      <h3 class="section-title" style="margin-top:20px">
+        <mat-icon>perm_media</mat-icon> Photos / Evidence
+        <span class="file-count-badge" *ngIf="selectedFiles.length">{{selectedFiles.length}}/5</span>
+      </h3>
+
+      <div class="media-actions">
+        <!-- Camera capture — uses getUserMedia on desktop, native camera on mobile -->
+        <div class="media-btn camera-btn" (click)="openCamera()" [class.disabled]="selectedFiles.length >= 5">
+          <mat-icon>camera_alt</mat-icon>
+          <div class="media-btn-label">Take Photo</div>
+          <div class="media-btn-sub">Use camera</div>
+        </div>
+
+        <!-- File upload from gallery/storage -->
+        <div class="media-btn upload-btn" (click)="fileInput.click()" [class.disabled]="selectedFiles.length >= 5">
+          <mat-icon>photo_library</mat-icon>
+          <div class="media-btn-label">Upload Files</div>
+          <div class="media-btn-sub">Gallery / storage</div>
+          <input #fileInput type="file" multiple accept="image/*,audio/*"
+                 hidden (change)="onFileSelect($event)">
+        </div>
+
+        <!-- Audio record hint -->
+        <div class="media-btn audio-btn" (click)="audioInput.click()" [class.disabled]="selectedFiles.length >= 5">
+          <mat-icon>mic</mat-icon>
+          <div class="media-btn-label">Audio Clip</div>
+          <div class="media-btn-sub">MP3 / WAV</div>
+          <input #audioInput type="file" accept="audio/*"
+                 hidden (change)="onFileSelect($event)">
+        </div>
+      </div>
+
+      <div class="preview-grid" *ngIf="previews.length">
+        <div *ngFor="let p of previews; let i = index" class="preview-item">
+          <img *ngIf="$any(selectedFiles[i])?.type?.startsWith('image')" [src]="p" alt="preview">
+          <div *ngIf="!$any(selectedFiles[i])?.type?.startsWith('image')" class="audio-preview">
+            <mat-icon>audio_file</mat-icon>
+            <span>{{selectedFiles[i]?.name}}</span>
+          </div>
+          <button mat-icon-button class="remove-btn" (click)="removeFile(i)">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <button mat-flat-button class="btn-primary submit-btn" (click)="submit()" [disabled]="loading">
+        <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+        <mat-icon *ngIf="!loading">send</mat-icon>
+        <span>{{loading ? 'Submitting...' : 'Submit Report'}}</span>
+      </button>
+    </div>
+
+    <!-- Map -->
+    <div>
+      <div class="form-section map-section">
+        <h3 class="section-title"><mat-icon>place</mat-icon> Pin Location
+          <span class="required-hint" *ngIf="!lat">— required</span>
+        </h3>
+        <p class="map-hint">Click on the map to drop a pin at the issue location. You can drag it to adjust.</p>
+        <div class="map-container" [class.has-pin]="lat">
+          <div id="submit-map"></div>
+        </div>
+        <div *ngIf="lat" class="location-info">
+          <mat-icon>location_on</mat-icon>
+          <div>
+            <div class="coords">{{lat | number:'1.4-4'}}, {{lng | number:'1.4-4'}}</div>
+            <div class="addr" *ngIf="address">{{address | slice:0:80}}{{address.length > 80 ? '...' : ''}}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Camera Modal ──────────────────────────────────────── -->
+<div class="camera-overlay" *ngIf="showCameraModal" (click)="closeCamera()">
+  <div class="camera-modal" (click)="$event.stopPropagation()">
+    <div class="camera-header">
+      <span><mat-icon>camera_alt</mat-icon> Take Photo</span>
+      <button mat-icon-button (click)="closeCamera()"><mat-icon>close</mat-icon></button>
+    </div>
+    <video #cameraVideo autoplay playsinline class="camera-feed"></video>
+    <div class="camera-footer">
+      <button mat-flat-button class="capture-btn" (click)="capturePhoto()">
+        <mat-icon>camera</mat-icon> Capture
+      </button>
+    </div>
+  </div>
+</div>

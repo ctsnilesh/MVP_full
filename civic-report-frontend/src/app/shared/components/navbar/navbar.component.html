@@ -1,0 +1,77 @@
+<mat-toolbar class="cr-navbar">
+  <div class="navbar-left">
+    <button mat-icon-button (click)="sidenavToggle && sidenavToggle()" class="menu-btn">
+      <mat-icon>menu</mat-icon>
+    </button>
+    <div class="brand" routerLink="/citizen/dashboard">
+      <div class="brand-icon">
+        <mat-icon>location_city</mat-icon>
+      </div>
+      <span class="brand-name">CivicReport</span>
+    </div>
+  </div>
+
+  <span class="flex-spacer"></span>
+
+  <div class="navbar-right">
+    <!-- Notifications -->
+    <button mat-icon-button [matMenuTriggerFor]="notifMenu" class="notif-btn">
+      <mat-icon [matBadge]="unreadCount > 0 ? unreadCount : null"
+                matBadgeColor="warn" matBadgeSize="small">
+        notifications
+      </mat-icon>
+    </button>
+
+    <mat-menu #notifMenu="matMenu" class="notif-menu" xPosition="before">
+      <div class="notif-header" (click)="$event.stopPropagation()">
+        <span class="notif-title">Notifications</span>
+        <button mat-button color="primary" (click)="markAllRead()" *ngIf="unreadCount > 0">
+          Mark all read
+        </button>
+      </div>
+      <mat-divider></mat-divider>
+      <div *ngIf="recentNotifs.length === 0" class="notif-empty">
+        <mat-icon>notifications_none</mat-icon>
+        <p>No notifications</p>
+      </div>
+      <div *ngFor="let n of recentNotifs" class="notif-item" [class.unread]="!n.read"
+           (click)="$event.stopPropagation()">
+        <div class="notif-dot" *ngIf="!n.read"></div>
+        <div class="notif-content">
+          <div class="notif-item-title">{{n.title}}</div>
+          <div class="notif-item-msg">{{n.message}}</div>
+          <div class="notif-item-time">{{n.sentAt | date:'short'}}</div>
+        </div>
+      </div>
+    </mat-menu>
+
+    <!-- User Menu -->
+    <button mat-button [matMenuTriggerFor]="userMenu" class="user-btn">
+      <div class="avatar">{{initials}}</div>
+      <span class="user-name hide-mobile">{{user?.fullName}}</span>
+      <mat-icon class="chevron">expand_more</mat-icon>
+    </button>
+
+    <mat-menu #userMenu="matMenu" xPosition="before">
+      <div class="user-info-header" (click)="$event.stopPropagation()">
+        <div class="avatar-lg">{{initials}}</div>
+        <div>
+          <div class="ui-name">{{user?.fullName}}</div>
+          <div class="ui-email">{{user?.email}}</div>
+          <div class="ui-role">{{user?.role}}</div>
+        </div>
+      </div>
+      <mat-divider></mat-divider>
+      <button mat-menu-item routerLink="/citizen/dashboard" *ngIf="auth.currentUser?.role === 'CITIZEN'">
+        <mat-icon>dashboard</mat-icon> My Dashboard
+      </button>
+      <button mat-menu-item routerLink="/admin/dashboard" *ngIf="auth.isStaff">
+        <mat-icon>admin_panel_settings</mat-icon> Admin Panel
+      </button>
+      <mat-divider></mat-divider>
+      <button mat-menu-item (click)="logout()">
+        <mat-icon>logout</mat-icon> Sign Out
+      </button>
+    </mat-menu>
+  </div>
+</mat-toolbar>

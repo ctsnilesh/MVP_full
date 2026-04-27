@@ -1,0 +1,113 @@
+<div class="page-container">
+
+  <!-- Welcome Header -->
+  <div class="welcome-banner">
+    <div class="welcome-text">
+      <h2>Welcome back, {{user?.fullName?.split(' ')?.[0]}} 👋</h2>
+      <p>Track your reports and stay informed about city issues in your area.</p>
+    </div>
+    <button mat-flat-button class="btn-primary" routerLink="/citizen/submit">
+      <mat-icon>add</mat-icon> Report an Issue
+    </button>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#e8eaf6">
+        <mat-icon style="color:#283593">assignment</mat-icon>
+      </div>
+      <div class="stat-info">
+        <div class="stat-value">{{stats.total}}</div>
+        <div class="stat-label">Total Reports</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fff3e0">
+        <mat-icon style="color:#e65100">pending</mat-icon>
+      </div>
+      <div class="stat-info">
+        <div class="stat-value">{{stats.open}}</div>
+        <div class="stat-label">Open Issues</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#e8f5e9">
+        <mat-icon style="color:#2e7d32">check_circle</mat-icon>
+      </div>
+      <div class="stat-info">
+        <div class="stat-value">{{stats.resolved}}</div>
+        <div class="stat-label">Resolved</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#ffebee">
+        <mat-icon style="color:#c62828">cancel</mat-icon>
+      </div>
+      <div class="stat-info">
+        <div class="stat-value">{{stats.rejected}}</div>
+        <div class="stat-label">Rejected</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <!-- Recent Reports -->
+    <div class="cr-card">
+      <div class="cr-card-header">
+        <h3><mat-icon>list_alt</mat-icon> Recent Reports</h3>
+        <button mat-button color="primary" routerLink="/citizen/my-reports">View All</button>
+      </div>
+      <div class="cr-card-body" style="padding: 12px 16px;">
+
+        <div *ngIf="loading" class="loading-overlay">
+          <mat-spinner diameter="40"></mat-spinner>
+        </div>
+
+        <div *ngIf="!loading && recentReports.length === 0" class="empty-state">
+          <mat-icon>inbox</mat-icon>
+          <h3>No reports yet</h3>
+          <p>Start by reporting an issue in your city</p>
+          <button mat-flat-button class="btn-primary" routerLink="/citizen/submit" style="margin-top:12px">
+            Submit First Report
+          </button>
+        </div>
+
+        <div *ngFor="let r of recentReports" class="report-card" (click)="openReport(r.id)">
+          <div class="report-icon">
+            <mat-icon>{{getStatusIcon(r.status)}}</mat-icon>
+          </div>
+          <div class="report-info">
+            <div class="report-ref">{{r.referenceNo}}</div>
+            <div class="report-title">{{r.title}}</div>
+            <div class="report-meta">
+              <app-status-badge [status]="r.status"></app-status-badge>
+              <app-priority-badge [priority]="r.priority"></app-priority-badge>
+              <span>{{timeAgo(r.createdAt)}}</span>
+            </div>
+          </div>
+          <mat-icon class="arrow-icon">chevron_right</mat-icon>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions-col">
+      <div class="cr-card quick-card" routerLink="/citizen/submit">
+        <mat-icon>add_circle_outline</mat-icon>
+        <h4>Report Issue</h4>
+        <p>Submit a new city issue with photo & location</p>
+      </div>
+      <div class="cr-card quick-card" routerLink="/citizen/map">
+        <mat-icon>map</mat-icon>
+        <h4>Live Map</h4>
+        <p>See all reported issues across the city</p>
+      </div>
+      <div class="cr-card quick-card" routerLink="/citizen/my-reports">
+        <mat-icon>track_changes</mat-icon>
+        <h4>Track Reports</h4>
+        <p>Monitor progress of your submitted reports</p>
+      </div>
+    </div>
+  </div>
+</div>
